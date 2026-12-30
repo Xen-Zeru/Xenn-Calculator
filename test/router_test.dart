@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Settings'), findsWidgets);
-    expect(find.text('Preferences'), findsOneWidget);
+    expect(find.text('Angle unit'), findsOneWidget);
     await _disposeTree(tester);
   });
 }

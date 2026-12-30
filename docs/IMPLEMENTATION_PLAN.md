@@ -35,8 +35,27 @@ postfix `%` means divide by one hundred; scientific functions and power
 operators are deferred to Phase 2; non-terminating division is rounded to ten
 fractional digits.
 
+## Phase 2 status
+
+Completed: scientific grammar (powers, postfix factorial, implied
+multiplication, functions and constants); trigonometric, hyperbolic,
+logarithmic, root and power functions; degree/radian angle unit and
+6–15 decimal-place precision stored in the settings table; guard-digit
+rounding; overflow limits for huge powers; scientific-notation display; a
+collapsible scientific keypad with DEG/RAD toggle; history records the mode
+and the angle unit (schema v2 with migration); Settings screen for angle unit
+and precision.
+
+Verified: engine reference values checked against Python `math`/`decimal`;
+migration, settings repository and scientific UI tests; `flutter analyze`
+clean.
+
+Known limitations: transcendental functions are accurate to about 15
+significant digits (IEEE-754 doubles); there is no E-notation input; theme
+selection is deferred to Phase 5.
+
 ## Next phase
 
-Phase 2 extends the expression grammar with scientific functions, constants,
-angle units and configurable precision, each backed by independent reference
-values.
+Phase 3 adds the statistics engine (univariate and bivariate, checked
+against NumPy fixtures), the formula JSON library seeded into the
+`formulas` table, and the formula browser and detail screens.

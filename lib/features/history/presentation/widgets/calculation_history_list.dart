@@ -6,6 +6,8 @@ import 'package:xenn_calculator/core/widgets/app_empty_state.dart';
 import 'package:xenn_calculator/core/widgets/app_error_state.dart';
 import 'package:xenn_calculator/core/widgets/app_loading_state.dart';
 import 'package:xenn_calculator/features/calculator/application/calculator_providers.dart';
+import 'package:xenn_calculator/features/calculator/domain/angle_unit.dart';
+import 'package:xenn_calculator/features/calculator/presentation/expression_display.dart';
 
 class CalculationHistoryList extends ConsumerWidget {
   const CalculationHistoryList({super.key});
@@ -73,10 +75,18 @@ class CalculationHistoryList extends ConsumerWidget {
                   return ListTile(
                     dense: true,
                     title: Text(
-                      entry.expression,
+                      prettyExpression(entry.expression),
                       style: AppTypography.mathExpression,
                     ),
-                    subtitle: Text('= ${entry.result}'),
+                    subtitle: Row(
+                      children: [
+                        Flexible(child: Text('= ${entry.result}')),
+                        if (entry.angleUnit != null) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          _UnitBadge(label: entry.angleUnit!.label),
+                        ],
+                      ],
+                    ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -110,6 +120,34 @@ class CalculationHistoryList extends ConsumerWidget {
       loading: () => const AppLoadingState(),
       error: (error, stackTrace) =>
           AppErrorState(message: 'Could not load calculation history: $error'),
+    );
+  }
+}
+
+class _UnitBadge extends StatelessWidget {
+  const _UnitBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs + 2,
+        vertical: 1,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.xs),
+      ),
+      child: Text(
+        label,
+        semanticsLabel: label == 'DEG' ? 'degrees' : 'radians',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSecondaryContainer,
+        ),
+      ),
     );
   }
 }

@@ -34,3 +34,36 @@ final class MismatchedParenthesisException extends CalculationException {
   const MismatchedParenthesisException()
     : super('Parentheses are not balanced.');
 }
+
+final class UnknownIdentifierException extends CalculationException {
+  const UnknownIdentifierException(this.name)
+    : super('Unknown function or constant "$name".');
+
+  final String name;
+}
+
+final class InvalidDomainException extends CalculationException {
+  const InvalidDomainException(this.functionName, String reason)
+    : super('$functionName: $reason');
+
+  final String functionName;
+}
+
+final class InvalidArgumentCountException extends CalculationException {
+  const InvalidArgumentCountException(
+    this.functionName,
+    this.expected,
+    this.actual,
+  ) : super('$functionName expects $expected argument(s) but got $actual.');
+
+  final String functionName;
+  final int expected;
+  final int actual;
+}
+
+final class NumericOverflowException extends CalculationException {
+  const NumericOverflowException(this.operation)
+    : super('$operation produced a value too large to represent.');
+
+  final String operation;
+}

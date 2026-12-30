@@ -1,11 +1,19 @@
 import 'package:decimal/decimal.dart';
 import 'package:xenn_calculator/features/calculator/domain/calculation_exception.dart';
+import 'package:xenn_calculator/features/calculator/domain/calculator_precision.dart';
+import 'package:xenn_calculator/features/calculator/domain/decimal_math.dart';
+import 'package:xenn_calculator/features/calculator/domain/expression_context.dart';
 import 'package:xenn_calculator/features/calculator/domain/expression_token.dart';
 
 class ExpressionParser {
-  ExpressionParser(this._tokens, {this.fractionDigits = 10});
+  ExpressionParser(
+    this._tokens, {
+    required this.context,
+    this.fractionDigits = kDefaultFractionDigits,
+  });
 
   final List<ExpressionToken> _tokens;
+  final ExpressionContext context;
   final int fractionDigits;
   int _index = 0;
 
@@ -39,18 +47,25 @@ class ExpressionParser {
     return value;
   }
 
+  /// Parses `*` and `/` chains. An operand followed directly by a function,
+  /// constant or `(` is an implied multiplication (`2π`, `3sin(30)`,
+  /// `(1+2)(3)`) with the same precedence as `×`, evaluated left to right.
+  /// Two adjacent numbers (`2 3`) remain a syntax error.
   Decimal _parseTerm() {
     var value = _parseUnary();
     while (true) {
       final type = _peek().type;
-      if (type != TokenType.multiply && type != TokenType.divide) {
+      if (type == TokenType.multiply || type == TokenType.divide) {
+        _consume();
+        final right = _parseUnary();
+        value = type == TokenType.multiply
+            ? value * right
+            : DecimalMath.divide(value, right, fractionDigits: fractionDigits);
+      } else if (type == TokenType.identifier || type == TokenType.leftParen) {
+        value = value * _parseUnary();
+      } else {
         break;
       }
-      final operator = _consume();
-      final right = _parseUnary();
-      value = operator.type == TokenType.multiply
-          ? value * right
-          : _divide(value, right);
     }
     return value;
   }
@@ -66,19 +81,35 @@ class ExpressionParser {
       return -_parseUnary();
     }
 
-    var value = _parsePrimary();
+    var value = _parsePower();
     while (_peek().type == TokenType.percent) {
       _consume();
-      value = _divide(value, Decimal.fromInt(100));
+      value = DecimalMath.divide(
+        value,
+        Decimal.fromInt(100),
+        fractionDigits: fractionDigits,
+      );
     }
     return value;
+  }
+
+  Decimal _parsePower() {
+    final base = _parsePrimary();
+    if (_peek().type != TokenType.power) {
+      return base;
+    }
+    _consume();
+    final exponent = _parseUnary();
+    return context.call('pow', [base, exponent]);
   }
 
   Decimal _parsePrimary() {
     final token = _consume();
     switch (token.type) {
       case TokenType.number:
-        return token.value!;
+        return _parsePostfix(token.value!);
+      case TokenType.identifier:
+        return _parseIdentifier(token);
       case TokenType.leftParen:
         final value = _parseExpression();
         final closing = _peek();
@@ -86,22 +117,55 @@ class ExpressionParser {
           throw const MismatchedParenthesisException();
         }
         _consume();
-        return value;
+        return _parsePostfix(value);
       default:
         throw SyntaxException(token.position);
     }
   }
 
-  Decimal _divide(Decimal left, Decimal right) {
-    if (right == Decimal.zero) {
-      throw const DivisionByZeroException();
+  static const Set<String> _prefixFunctions = {
+    'sqrt',
+    'sin',
+    'cos',
+    'tan',
+    'ln',
+    'log10',
+    'exp',
+    'abs',
+  };
+
+  Decimal _parseIdentifier(ExpressionToken token) {
+    final name = token.text!;
+    if (_peek().type != TokenType.leftParen) {
+      if (_prefixFunctions.contains(name.toLowerCase())) {
+        return _parsePostfix(context.call(name, [_parsePrimary()]));
+      }
+      return _parsePostfix(context.constant(name));
     }
-    final quotient = left / right;
-    if (quotient.hasFinitePrecision) {
-      return quotient.toDecimal();
+
+    _consume();
+    final arguments = <Decimal>[];
+    if (_peek().type != TokenType.rightParen) {
+      arguments.add(_parseExpression());
+      while (_peek().type == TokenType.comma) {
+        _consume();
+        arguments.add(_parseExpression());
+      }
     }
-    return quotient
-        .toDecimal(scaleOnInfinitePrecision: fractionDigits + 1)
-        .round(scale: fractionDigits);
+    final closing = _peek();
+    if (closing.type != TokenType.rightParen) {
+      throw const MismatchedParenthesisException();
+    }
+    _consume();
+    return _parsePostfix(context.call(name, arguments));
+  }
+
+  Decimal _parsePostfix(Decimal value) {
+    var result = value;
+    while (_peek().type == TokenType.factorial) {
+      _consume();
+      result = context.call('fact', [result]);
+    }
+    return result;
   }
 }

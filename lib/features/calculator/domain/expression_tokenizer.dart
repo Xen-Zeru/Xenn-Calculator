@@ -42,6 +42,31 @@ class ExpressionTokenizer {
         continue;
       }
 
+      if (_isLetter(character)) {
+        final start = index;
+        while (index < input.length &&
+            (_isLetter(input[index]) || _isDigit(input[index]))) {
+          index++;
+        }
+        tokens.add(
+          ExpressionToken(
+            TokenType.identifier,
+            text: input.substring(start, index),
+            position: start,
+          ),
+        );
+        continue;
+      }
+
+      final symbol = _symbolName(character);
+      if (symbol != null) {
+        tokens.add(
+          ExpressionToken(TokenType.identifier, text: symbol, position: index),
+        );
+        index++;
+        continue;
+      }
+
       final type = _operatorType(character);
       if (type == null) {
         throw InvalidCharacterException(character, index);
@@ -57,13 +82,31 @@ class ExpressionTokenizer {
   bool _isDigit(String character) =>
       character.codeUnitAt(0) >= 48 && character.codeUnitAt(0) <= 57;
 
+  bool _isLetter(String character) {
+    final code = character.codeUnitAt(0);
+    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+  }
+
+  String? _symbolName(String character) {
+    return switch (character) {
+      'π' => 'pi',
+      'τ' => 'tau',
+      'φ' => 'phi',
+      '√' => 'sqrt',
+      _ => null,
+    };
+  }
+
   TokenType? _operatorType(String character) {
     return switch (character) {
       '+' => TokenType.plus,
       '-' || '−' => TokenType.minus,
       '*' || '×' || '·' => TokenType.multiply,
       '/' || '÷' => TokenType.divide,
+      '^' => TokenType.power,
       '%' => TokenType.percent,
+      '!' => TokenType.factorial,
+      ',' => TokenType.comma,
       '(' => TokenType.leftParen,
       ')' => TokenType.rightParen,
       _ => null,

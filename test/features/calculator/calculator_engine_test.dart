@@ -115,8 +115,9 @@ void main() {
       );
     });
 
-    test('implicit multiplication is rejected rather than guessed', () {
-      expect(() => engine.evaluate('2(3)'), throwsA(isA<SyntaxException>()));
+    test('adjacent numbers are rejected rather than guessed', () {
+      expect(() => engine.evaluate('2 3'), throwsA(isA<SyntaxException>()));
+      expect(engine.evaluate('2(3)'), Decimal.fromInt(6));
     });
 
     test('all failures are CalculationException', () {
@@ -172,6 +173,45 @@ void main() {
         ),
         '1.235',
       );
+    });
+
+    test('uses scientific notation for large magnitudes', () {
+      expect(
+        NumberFormatter.format(Decimal.parse('1000000000000000')),
+        '1e+15',
+      );
+      expect(
+        NumberFormatter.format(Decimal.parse('999999999999999')),
+        '999999999999999',
+      );
+      expect(
+        NumberFormatter.format(Decimal.parse('-123456789012345678')),
+        '-1.2345678901235e+17',
+      );
+      final factorial = const CalculatorEngine().evaluate('1000!');
+      expect(NumberFormatter.format(factorial), '4.0238726007709e+2567');
+    });
+
+    test('uses scientific notation for values below the precision', () {
+      expect(
+        NumberFormatter.format(
+          Decimal.parse('0.000000000000094'),
+          maxFractionDigits: 10,
+        ),
+        '9.4e-14',
+      );
+      expect(
+        NumberFormatter.format(
+          Decimal.parse('0.000000000000094'),
+          maxFractionDigits: 15,
+        ),
+        '0.000000000000094',
+      );
+    });
+
+    test('formats integers and zero plainly', () {
+      expect(NumberFormatter.format(Decimal.zero), '0');
+      expect(NumberFormatter.format(Decimal.fromInt(-42)), '-42');
     });
   });
 }

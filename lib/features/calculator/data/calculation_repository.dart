@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:xenn_calculator/core/database/app_database.dart';
 import 'package:xenn_calculator/features/calculator/data/calculation_mapping.dart';
+import 'package:xenn_calculator/features/calculator/domain/angle_unit.dart';
 import 'package:xenn_calculator/features/calculator/domain/calculation_entry.dart';
 
 class CalculationRepository {
@@ -15,6 +16,7 @@ class CalculationRepository {
     required String result,
     CalculationMode mode = CalculationMode.standard,
     bool hasError = false,
+    AngleUnit? angleUnit,
   }) async {
     final entry = CalculationEntry(
       id: _uuid.v4(),
@@ -24,6 +26,7 @@ class CalculationRepository {
       isFavorite: false,
       hasError: hasError,
       createdAt: DateTime.now().toUtc(),
+      angleUnit: angleUnit,
     );
     await _database.into(_database.calculations).insert(entry.toCompanion());
     return entry;

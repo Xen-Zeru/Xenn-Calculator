@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:xenn_calculator/core/database/app_database.dart';
+import 'package:xenn_calculator/features/calculator/domain/angle_unit.dart';
 import 'package:xenn_calculator/features/calculator/domain/calculation_entry.dart';
 
 extension CalculationEntryMapping on CalculationEntry {
@@ -12,6 +13,7 @@ extension CalculationEntryMapping on CalculationEntry {
       isFavorite: Value(isFavorite),
       hasError: Value(hasError),
       createdAt: Value(createdAt),
+      angleUnit: Value(angleUnit?.name),
     );
   }
 }
@@ -29,6 +31,9 @@ extension CalculationRowMapping on Calculation {
       isFavorite: isFavorite,
       hasError: hasError,
       createdAt: createdAt,
+      angleUnit: AngleUnit.values
+          .where((unit) => unit.name == angleUnit)
+          .firstOrNull,
     );
   }
 }

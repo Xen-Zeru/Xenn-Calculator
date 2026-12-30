@@ -4,9 +4,11 @@ Offline-first statistical scientific calculator for Android, built with Flutter.
 
 ## Status
 
-Phase 0 (foundation) is complete. Calculation features are not yet implemented;
-each screen shows an explicit "Planned for Phase X" state. See
-`docs/IMPLEMENTATION_PLAN.md` for the roadmap.
+Phases 0–2 are complete: an exact arithmetic and scientific calculator,
+degree/radian and precision settings, and calculation history stored offline.
+Statistics, the formula library and online discovery show explicit
+"Planned for Phase X" states. See `docs/IMPLEMENTATION_PLAN.md` for the
+roadmap.
 
 ## Architecture
 

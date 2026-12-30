@@ -10,6 +10,11 @@ class Calculations extends Table {
   TextColumn get mode => text().withDefault(const Constant('standard'))();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   BoolColumn get hasError => boolean().withDefault(const Constant(false))();
+
+  /// Angle unit used for trigonometric expressions ('degrees' or 'radians');
+  /// null when the expression contains no trigonometric function. Added in
+  /// schema version 2.
+  TextColumn get angleUnit => text().nullable()();
   IntColumn get createdAt => integer().map(const UtcDateTimeConverter())();
 
   @override

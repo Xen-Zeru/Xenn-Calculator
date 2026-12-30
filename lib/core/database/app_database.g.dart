@@ -78,6 +78,17 @@ class $CalculationsTable extends Calculations
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _angleUnitMeta = const VerificationMeta(
+    'angleUnit',
+  );
+  @override
+  late final GeneratedColumn<String> angleUnit = GeneratedColumn<String>(
+    'angle_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
       GeneratedColumn<int>(
@@ -95,6 +106,7 @@ class $CalculationsTable extends Calculations
     mode,
     isFavorite,
     hasError,
+    angleUnit,
     createdAt,
   ];
   @override
@@ -148,6 +160,12 @@ class $CalculationsTable extends Calculations
         hasError.isAcceptableOrUnknown(data['has_error']!, _hasErrorMeta),
       );
     }
+    if (data.containsKey('angle_unit')) {
+      context.handle(
+        _angleUnitMeta,
+        angleUnit.isAcceptableOrUnknown(data['angle_unit']!, _angleUnitMeta),
+      );
+    }
     return context;
   }
 
@@ -181,6 +199,10 @@ class $CalculationsTable extends Calculations
         DriftSqlType.bool,
         data['${effectivePrefix}has_error'],
       )!,
+      angleUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}angle_unit'],
+      ),
       createdAt: $CalculationsTable.$convertercreatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -206,6 +228,11 @@ class Calculation extends DataClass implements Insertable<Calculation> {
   final String mode;
   final bool isFavorite;
   final bool hasError;
+
+  /// Angle unit used for trigonometric expressions ('degrees' or 'radians');
+  /// null when the expression contains no trigonometric function. Added in
+  /// schema version 2.
+  final String? angleUnit;
   final DateTime createdAt;
   const Calculation({
     required this.id,
@@ -214,6 +241,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
     required this.mode,
     required this.isFavorite,
     required this.hasError,
+    this.angleUnit,
     required this.createdAt,
   });
   @override
@@ -225,6 +253,9 @@ class Calculation extends DataClass implements Insertable<Calculation> {
     map['mode'] = Variable<String>(mode);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['has_error'] = Variable<bool>(hasError);
+    if (!nullToAbsent || angleUnit != null) {
+      map['angle_unit'] = Variable<String>(angleUnit);
+    }
     {
       map['created_at'] = Variable<int>(
         $CalculationsTable.$convertercreatedAt.toSql(createdAt),
@@ -241,6 +272,9 @@ class Calculation extends DataClass implements Insertable<Calculation> {
       mode: Value(mode),
       isFavorite: Value(isFavorite),
       hasError: Value(hasError),
+      angleUnit: angleUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(angleUnit),
       createdAt: Value(createdAt),
     );
   }
@@ -257,6 +291,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
       mode: serializer.fromJson<String>(json['mode']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       hasError: serializer.fromJson<bool>(json['hasError']),
+      angleUnit: serializer.fromJson<String?>(json['angleUnit']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -270,6 +305,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
       'mode': serializer.toJson<String>(mode),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'hasError': serializer.toJson<bool>(hasError),
+      'angleUnit': serializer.toJson<String?>(angleUnit),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -281,6 +317,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
     String? mode,
     bool? isFavorite,
     bool? hasError,
+    Value<String?> angleUnit = const Value.absent(),
     DateTime? createdAt,
   }) => Calculation(
     id: id ?? this.id,
@@ -289,6 +326,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
     mode: mode ?? this.mode,
     isFavorite: isFavorite ?? this.isFavorite,
     hasError: hasError ?? this.hasError,
+    angleUnit: angleUnit.present ? angleUnit.value : this.angleUnit,
     createdAt: createdAt ?? this.createdAt,
   );
   Calculation copyWithCompanion(CalculationsCompanion data) {
@@ -303,6 +341,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
           ? data.isFavorite.value
           : this.isFavorite,
       hasError: data.hasError.present ? data.hasError.value : this.hasError,
+      angleUnit: data.angleUnit.present ? data.angleUnit.value : this.angleUnit,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -316,6 +355,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
           ..write('mode: $mode, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('hasError: $hasError, ')
+          ..write('angleUnit: $angleUnit, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -329,6 +369,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
     mode,
     isFavorite,
     hasError,
+    angleUnit,
     createdAt,
   );
   @override
@@ -341,6 +382,7 @@ class Calculation extends DataClass implements Insertable<Calculation> {
           other.mode == this.mode &&
           other.isFavorite == this.isFavorite &&
           other.hasError == this.hasError &&
+          other.angleUnit == this.angleUnit &&
           other.createdAt == this.createdAt);
 }
 
@@ -351,6 +393,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
   final Value<String> mode;
   final Value<bool> isFavorite;
   final Value<bool> hasError;
+  final Value<String?> angleUnit;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const CalculationsCompanion({
@@ -360,6 +403,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
     this.mode = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.hasError = const Value.absent(),
+    this.angleUnit = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -370,6 +414,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
     this.mode = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.hasError = const Value.absent(),
+    this.angleUnit = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -383,6 +428,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
     Expression<String>? mode,
     Expression<bool>? isFavorite,
     Expression<bool>? hasError,
+    Expression<String>? angleUnit,
     Expression<int>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -393,6 +439,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
       if (mode != null) 'mode': mode,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (hasError != null) 'has_error': hasError,
+      if (angleUnit != null) 'angle_unit': angleUnit,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -405,6 +452,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
     Value<String>? mode,
     Value<bool>? isFavorite,
     Value<bool>? hasError,
+    Value<String?>? angleUnit,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -415,6 +463,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
       mode: mode ?? this.mode,
       isFavorite: isFavorite ?? this.isFavorite,
       hasError: hasError ?? this.hasError,
+      angleUnit: angleUnit ?? this.angleUnit,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -441,6 +490,9 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
     if (hasError.present) {
       map['has_error'] = Variable<bool>(hasError.value);
     }
+    if (angleUnit.present) {
+      map['angle_unit'] = Variable<String>(angleUnit.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(
         $CalculationsTable.$convertercreatedAt.toSql(createdAt.value),
@@ -461,6 +513,7 @@ class CalculationsCompanion extends UpdateCompanion<Calculation> {
           ..write('mode: $mode, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('hasError: $hasError, ')
+          ..write('angleUnit: $angleUnit, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2392,6 +2445,7 @@ typedef $$CalculationsTableCreateCompanionBuilder =
       Value<String> mode,
       Value<bool> isFavorite,
       Value<bool> hasError,
+      Value<String?> angleUnit,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -2403,6 +2457,7 @@ typedef $$CalculationsTableUpdateCompanionBuilder =
       Value<String> mode,
       Value<bool> isFavorite,
       Value<bool> hasError,
+      Value<String?> angleUnit,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -2443,6 +2498,11 @@ class $$CalculationsTableFilterComposer
 
   ColumnFilters<bool> get hasError => $composableBuilder(
     column: $table.hasError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get angleUnit => $composableBuilder(
+    column: $table.angleUnit,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2492,6 +2552,11 @@ class $$CalculationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get angleUnit => $composableBuilder(
+    column: $table.angleUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -2528,6 +2593,9 @@ class $$CalculationsTableAnnotationComposer
 
   GeneratedColumn<bool> get hasError =>
       $composableBuilder(column: $table.hasError, builder: (column) => column);
+
+  GeneratedColumn<String> get angleUnit =>
+      $composableBuilder(column: $table.angleUnit, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -2570,6 +2638,7 @@ class $$CalculationsTableTableManager
                 Value<String> mode = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> hasError = const Value.absent(),
+                Value<String?> angleUnit = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CalculationsCompanion(
@@ -2579,6 +2648,7 @@ class $$CalculationsTableTableManager
                 mode: mode,
                 isFavorite: isFavorite,
                 hasError: hasError,
+                angleUnit: angleUnit,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -2590,6 +2660,7 @@ class $$CalculationsTableTableManager
                 Value<String> mode = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> hasError = const Value.absent(),
+                Value<String?> angleUnit = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => CalculationsCompanion.insert(
@@ -2599,6 +2670,7 @@ class $$CalculationsTableTableManager
                 mode: mode,
                 isFavorite: isFavorite,
                 hasError: hasError,
+                angleUnit: angleUnit,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

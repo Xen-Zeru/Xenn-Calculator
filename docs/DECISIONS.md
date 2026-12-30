@@ -34,3 +34,20 @@ promoted into the built-in formula database without mathematical review.
 
 Android and Linux are targeted first because the environment has working
 toolchains for both. iOS needs macOS and web needs Chrome; both are deferred.
+
+## ADR-007 — Implied multiplication
+
+Accepted (Phase 2). This reverses the Phase 1 decision to reject it. Scientific
+input such as `2π` and `3sin(30)` is expected by users and produced naturally
+by the keypad. Implied multiplication has the same precedence as `×` and
+evaluates left to right (`6/2(3) = 9`), which avoids a hidden precedence rule.
+Adjacent numbers are still rejected, and the keypad inserts an explicit `×`
+when a digit follows `)` or a constant.
+
+## ADR-008 — Precision model and power limits
+
+Accepted (Phase 2). Results are computed with five guard digits and rounded
+once to the user's precision. Doubles are converted with 15 significant
+digits, which removes binary noise. Exact integer powers estimate their size
+first and report an overflow above 10,000 digits, so no input can freeze the
+UI thread. `0^0` is defined as 1.

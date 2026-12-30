@@ -14,13 +14,18 @@ class CalcButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.extension<AppColors>() ?? AppColors.light;
-    final isOperator =
-        keyDef.type == CalcKeyType.operator ||
-        keyDef.type == CalcKeyType.equals;
+    final isScientific = switch (keyDef.type) {
+      CalcKeyType.function ||
+      CalcKeyType.constant ||
+      CalcKeyType.power ||
+      CalcKeyType.postfix => true,
+      _ => false,
+    };
 
     return Semantics(
       button: true,
-      label: keyDef.label,
+      label: keyDef.semanticLabel ?? keyDef.label,
+      excludeSemantics: true,
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
@@ -29,26 +34,24 @@ class CalcButton extends StatelessWidget {
               ? colors.equalsForeground
               : theme.colorScheme.onSurface,
           elevation: 0,
-          minimumSize: const Size(
-            AppSpacing.buttonMinWidth,
-            AppSpacing.buttonMinHeight,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
           ),
-          textStyle: isOperator
-              ? AppTypography.buttonLabel
-              : AppTypography.buttonFunction,
+          textStyle: isScientific
+              ? AppTypography.buttonFunction
+              : AppTypography.buttonLabel,
         ),
-        child: Text(keyDef.label),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(keyDef.label)),
       ),
     );
   }
 
   Color _background(CalcKeyType type, AppColors colors) {
     return switch (type) {
-      CalcKeyType.digit => colors.digitButton,
+      CalcKeyType.digit || CalcKeyType.decimal => colors.digitButton,
       CalcKeyType.operator => colors.operatorButton,
       CalcKeyType.equals => colors.equalsButton,
       _ => colors.functionButton,

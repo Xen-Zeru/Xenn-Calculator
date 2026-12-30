@@ -12,7 +12,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'xenn_calculator'));
 
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -26,6 +26,9 @@ class AppDatabase extends _$AppDatabase {
           throw UnsupportedError(
             'No migration registered from schema version $from to $to.',
           );
+        }
+        if (from < 2) {
+          await migrator.addColumn(calculations, calculations.angleUnit);
         }
       },
       beforeOpen: (details) async {
